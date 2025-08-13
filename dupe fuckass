@@ -1,0 +1,107 @@
+-- Services that your UI will likely need.
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- Load the core spawner library from the source.
+local Spawner
+local success, result = pcall(function()
+	if not workspace:FindFirstChild("PetsPhysical") then
+		Instance.new("Folder", workspace).Name = "PetsPhysical"
+	end
+	Spawner = loadstring(game:HttpGet("https://codeberg.org/GrowAFilipino/GrowAGarden/raw/branch/main/Spawner.lua", true))()
+end)
+
+-- If the library fails to load, stop the script.
+if not success or not Spawner then
+	warn("Spawner Library could not be loaded. Details: " .. tostring(result))
+	return
+end
+
+-- A helper function to safely get data tables from the library.
+local function GetSafeData(fetchFunction)
+	local data = {}
+	local success, result = pcall(fetchFunction)
+	if success and type(result) == "table" then
+		data = result
+		table.sort(data)
+	end
+	return data
+end
+
+-- Fetch the item names.
+local pet_names = GetSafeData(function() return Spawner:GetPets() end)
+local seed_names = GetSafeData(function() return Spawner:GetSeeds() end)
+local egg_names = GetSafeData(function() return Spawner:GetEggs() end)
+
+-- This is where you will write the code for your custom UI.
+local function BuildYourInterface()
+
+	-- A global variable to store the currently selected item.
+	local selectedItem = {
+		name = "",
+		type = ""
+	}
+
+	-- ===================================================================================================
+	-- VISUAL STYLE VARIABLES
+	-- ===================================================================================================
+	local KAWAIICOLOR_PINK = Color3.fromRGB(255, 182, 193)
+	local KAWAIICOLOR_BLUE = Color3.fromRGB(173, 216, 230)
+	local KAWAIICOLOR_YELLOW = Color3.fromRGB(255, 255, 153)
+	local KAWAIICOLOR_WHITE = Color3.fromRGB(255, 255, 255)
+	local KAWAIICOLOR_BLACK = Color3.fromRGB(50, 50, 50)
+	local FONT_NAME = "LuckiestGuy" -- A playful, bold font.
+
+	-- ===================================================================================================
+	-- HELPER FUNCTIONS
+	-- ===================================================================================================
+	local function createCuteButton(parent, text, onClick)
+		local button = Instance.new("TextButton")
+		button.Size = UDim2.new(1, 0, 0, 40)
+		button.BackgroundColor3 = KAWAIICOLOR_WHITE
+		button.BorderColor3 = KAWAIICOLOR_BLACK
+		button.BorderSizePixel = 2
+		button.Text = text
+		button.Font = FONT_NAME
+		button.TextColor3 = KAWAIICOLOR_BLACK
+		button.TextSize = 20
+		button.TextWrapped = true
+		button.Parent = parent
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = button
+
+		local padding = Instance.new("UIPadding")
+		padding.PaddingTop = UDim.new(0, 5)
+		padding.PaddingBottom = UDim.new(0, 5)
+		padding.PaddingLeft = UDim.new(0, 10)
+		padding.PaddingRight = UDim.new(0, 10)
+		padding.Parent = button
+
+		button.MouseButton1Click:Connect(onClick)
+
+		return button
+	end
+
+	local function createCuteInput(parent, placeholderText)
+		local textbox = Instance.new("TextBox")
+		textbox.Size = UDim2.new(1, 0, 0, 40)
+		textbox.BackgroundColor3 = KAWAIICOLOR_WHITE
+		textbox.BorderColor3 = KAWAIICOLOR_BLACK
+		textbox.BorderSizePixel = 2
+		textbox.PlaceholderText = placeholderText
+		textbox.Text = ""
+		textbox.Font = FONT_NAME
+		textbox.TextColor3 = KAWAIICOLOR_BLACK
+		textbox.TextSize = 18
+		textbox.Parent = parent
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = textbox
+
+		local padding = Instance.new("UIPadding")
+		padding.PaddingTop = UDim.new(0
